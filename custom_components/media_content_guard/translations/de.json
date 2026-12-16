@@ -8,13 +8,17 @@
           "name": "Name der Regel",
           "players": "Überwachte Media-Player",
           "keywords": "Sperrliste (ein Stichwort pro Zeile)",
-          "fields": "Diese Angaben prüfen"
+          "fields": "Diese Angaben prüfen",
+          "restrict_changes": "Nur Administratoren und ausgewählte Benutzer dürfen ändern",
+          "allowed_users": "Zusätzlich erlaubte Benutzer"
         },
         "data_description": {
           "name": "Wird als Gerätename angezeigt und von den Aktionen verwendet (z. B. `Wohnzimmer` oder `Kinderinhalte`). Muss eindeutig sein.",
           "players": "Ein oder mehrere Player. Ein Player darf auch zu mehreren Regeln gehören.",
           "keywords": "Groß-/Kleinschreibung spielt keine Rolle, Wortteile genügen: `bibi` sperrt auch „Bibi Blocksberg“. Leere Zeilen werden ignoriert.",
-          "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab."
+          "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab.",
+          "restrict_changes": "Wenn an, können alle anderen Benutzer (z. B. das Konto eines Wandtablets) die Sperrliste weder ein- oder ausschalten noch Stichwörter hinzufügen oder entfernen – auch nicht über die API. Aus: alle dürfen.",
+          "allowed_users": "Benutzer ohne Adminrechte, die diese Regel trotzdem ändern dürfen. Wird ignoriert, solange die Beschränkung aus ist."
         }
       }
     },
@@ -37,13 +41,17 @@
           "name": "Name der Regel",
           "players": "Überwachte Media-Player",
           "keywords": "Sperrliste (ein Stichwort pro Zeile)",
-          "fields": "Diese Angaben prüfen"
+          "fields": "Diese Angaben prüfen",
+          "restrict_changes": "Nur Administratoren und ausgewählte Benutzer dürfen ändern",
+          "allowed_users": "Zusätzlich erlaubte Benutzer"
         },
         "data_description": {
           "name": "Beim Umbenennen bleiben die bestehenden Entitäts-IDs erhalten.",
           "players": "Ein oder mehrere Player. Ein Player darf auch zu mehreren Regeln gehören.",
           "keywords": "Groß-/Kleinschreibung spielt keine Rolle, Wortteile genügen: `bibi` sperrt auch „Bibi Blocksberg“. Leere Zeilen werden ignoriert.",
-          "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab."
+          "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab.",
+          "restrict_changes": "Wenn an, können alle anderen Benutzer (z. B. das Konto eines Wandtablets) die Sperrliste weder ein- oder ausschalten noch Stichwörter hinzufügen oder entfernen – auch nicht über die API. Aus: alle dürfen.",
+          "allowed_users": "Benutzer ohne Adminrechte, die diese Regel trotzdem ändern dürfen. Wird ignoriert, solange die Beschränkung aus ist."
         }
       }
     },

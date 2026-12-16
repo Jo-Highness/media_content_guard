@@ -63,7 +63,8 @@ This is a convenience tool, not a lock-down:
 - It reacts *after* playback started — the first second or two may be audible.
 - Stopping uses `media_player.media_stop` (or `media_pause` if the player can't stop). A player
   that is offline or ignores the command keeps playing; the attempt is logged and repeated.
-- Anyone with access to Home Assistant can switch the rule off or edit the list.
+- By default, anyone with access to Home Assistant can switch the rule off or change the list with
+  the actions. You can [restrict that](#who-may-change-a-rule).
 - Keywords match parts of words: a very short keyword (e.g. `ego`) also blocks “Lego” and
   “Ego”. Prefer distinctive keywords.
 
@@ -99,8 +100,28 @@ Setup and later changes (**Configure** on the rule) use the same form:
 | **Media players to watch** | One or more `media_player` entities. |
 | **Blocklist** | One keyword per line. Case does not matter, part of a word is enough, empty lines and duplicates are dropped. |
 | **Check these details** | Which media attributes are searched. Default: title, album, artist, content ID. Optional: playlist, series, channel, app, source. |
+| **Only admins and selected users may change** | Off by default. See [Who may change a rule?](#who-may-change-a-rule) |
+| **Additionally allowed users** | Non-admin users who may change the rule anyway. |
 
 Changes apply immediately — content that is already playing is checked again right away.
+
+### Who may change a rule?
+
+Home Assistant has no per-entity permissions. Hiding a dashboard card does not stop a signed-in user
+from switching the blocklist off via another dashboard, Assist or the API. With **Only admins and
+selected users may change** turned on, Media Content Guard checks **every change itself** (switch on/off,
+`add_keyword`, `remove_keyword`):
+
+| Caller | Allowed? |
+|---|---|
+| Home Assistant **admins** | always |
+| Users under **Additionally allowed users** | yes |
+| **Automations**, schedules, the system (no user) | yes |
+| Any other user, e.g. a wall tablet's account | **no** – refused with *Unauthorized*, nothing changes, a warning is logged |
+
+Switch and sensors stay visible to everyone. Remaining risk: automations run without a user, so do not
+build one that a child can trigger and that switches the blocklist off, and do not expose the switch
+to voice satellites or HomeKit (they call without a user, too).
 
 ## Entities
 

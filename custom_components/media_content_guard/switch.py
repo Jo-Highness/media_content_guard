@@ -46,7 +46,7 @@ class GuardActiveSwitch(MediaContentGuardEntity, SwitchEntity):
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.guard.async_set_enabled(True)
+        await self.guard.async_set_enabled(True, context=self._action_context())
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.guard.async_set_enabled(False)
+        await self.guard.async_set_enabled(False, context=self._action_context())

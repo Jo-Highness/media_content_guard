@@ -8,13 +8,17 @@
           "name": "Nom de la règle",
           "players": "Lecteurs surveillés",
           "keywords": "Liste de blocage (un mot-clé par ligne)",
-          "fields": "Vérifier ces informations"
+          "fields": "Vérifier ces informations",
+          "restrict_changes": "Seuls les administrateurs et les utilisateurs choisis peuvent modifier",
+          "allowed_users": "Utilisateurs autorisés en plus"
         },
         "data_description": {
           "name": "Affiché comme nom de l'appareil et utilisé par les actions (p. ex. `Salon` ou `Contenus enfants`). Doit être unique.",
           "players": "Un ou plusieurs lecteurs. Un lecteur peut aussi faire partie de plusieurs règles.",
           "keywords": "Majuscules et minuscules sont indifférentes et une partie du mot suffit : `bibi` bloque aussi « Bibi Blocksberg ». Les lignes vides sont ignorées.",
-          "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout."
+          "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout.",
+          "restrict_changes": "Activé : les autres utilisateurs (p. ex. le compte d'une tablette murale) ne peuvent ni activer ou désactiver la liste de blocage, ni ajouter ou retirer des mots-clés, y compris via l'API. Désactivé : tout le monde peut.",
+          "allowed_users": "Utilisateurs non administrateurs qui peuvent quand même modifier cette règle. Ignoré tant que la restriction est désactivée."
         }
       }
     },
@@ -37,13 +41,17 @@
           "name": "Nom de la règle",
           "players": "Lecteurs surveillés",
           "keywords": "Liste de blocage (un mot-clé par ligne)",
-          "fields": "Vérifier ces informations"
+          "fields": "Vérifier ces informations",
+          "restrict_changes": "Seuls les administrateurs et les utilisateurs choisis peuvent modifier",
+          "allowed_users": "Utilisateurs autorisés en plus"
         },
         "data_description": {
           "name": "Renommer conserve les ID d'entité existants.",
           "players": "Un ou plusieurs lecteurs. Un lecteur peut aussi faire partie de plusieurs règles.",
           "keywords": "Majuscules et minuscules sont indifférentes et une partie du mot suffit : `bibi` bloque aussi « Bibi Blocksberg ». Les lignes vides sont ignorées.",
-          "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout."
+          "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout.",
+          "restrict_changes": "Activé : les autres utilisateurs (p. ex. le compte d'une tablette murale) ne peuvent ni activer ou désactiver la liste de blocage, ni ajouter ou retirer des mots-clés, y compris via l'API. Désactivé : tout le monde peut.",
+          "allowed_users": "Utilisateurs non administrateurs qui peuvent quand même modifier cette règle. Ignoré tant que la restriction est désactivée."
         }
       }
     },

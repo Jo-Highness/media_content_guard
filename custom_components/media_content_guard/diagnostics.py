@@ -8,11 +8,18 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
 from . import MediaContentGuardConfigEntry
-from .const import CONF_KEYWORDS, CONF_NAME, CONF_PLAYERS
+from .const import CONF_ALLOWED_USERS, CONF_KEYWORDS, CONF_NAME, CONF_PLAYERS
 
-# Rule names, entity ids (often rooms or children's names), the keyword list
-# and played titles are personal - only counts and states are included.
-TO_REDACT = {CONF_NAME, CONF_PLAYERS, CONF_KEYWORDS, "title", "unique_id"}
+# Rule names, entity ids (often rooms or children's names), the keyword list,
+# user ids and played titles are personal - only counts and states are included.
+TO_REDACT = {
+    CONF_ALLOWED_USERS,
+    CONF_NAME,
+    CONF_PLAYERS,
+    CONF_KEYWORDS,
+    "title",
+    "unique_id",
+}
 
 
 async def async_get_config_entry_diagnostics(

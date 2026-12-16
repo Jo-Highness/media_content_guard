@@ -67,7 +67,8 @@ Ein Komfort-Werkzeug, keine Kindersicherung:
 - Gestoppt wird mit `media_player.media_stop` (bzw. `media_pause`, wenn der Player nicht
   stoppen kann). Ein Player, der offline ist oder den Befehl ignoriert, spielt weiter; der
   Versuch wird protokolliert und wiederholt.
-- Wer Zugriff auf Home Assistant hat, kann die Regel ausschalten oder die Liste ändern.
+- Standardmäßig kann jeder mit Zugriff auf Home Assistant die Regel ausschalten oder die Liste per
+  Aktion ändern. Das lässt sich [beschränken](#wer-darf-eine-regel-ändern).
 - Stichwörter treffen Wortteile: ein sehr kurzes Stichwort (z. B. `ego`) sperrt auch „Lego“.
   Lieber eindeutige Stichwörter verwenden.
 
@@ -103,8 +104,28 @@ Einrichtung und spätere Änderungen (**Konfigurieren** an der Regel) verwenden 
 | **Überwachte Media-Player** | Ein oder mehrere `media_player`. |
 | **Sperrliste** | Ein Stichwort pro Zeile. Groß-/Kleinschreibung egal, Wortteile genügen, leere Zeilen und Doppelte fallen weg. |
 | **Diese Angaben prüfen** | Welche Medienangaben durchsucht werden. Standard: Titel, Album, Interpret, Content-ID. Optional: Playlist, Serie, Sender, App, Quelle. |
+| **Nur Administratoren und ausgewählte Benutzer dürfen ändern** | Standard: aus. Siehe [Wer darf eine Regel ändern?](#wer-darf-eine-regel-ändern) |
+| **Zusätzlich erlaubte Benutzer** | Benutzer ohne Adminrechte, die die Regel trotzdem ändern dürfen. |
 
 Änderungen gelten sofort – was gerade läuft, wird direkt erneut geprüft.
+
+### Wer darf eine Regel ändern?
+
+Home Assistant kennt keine Rechte pro Entität. Eine ausgeblendete Karte hindert einen angemeldeten
+Benutzer nicht daran, die Sperrliste über ein anderes Dashboard, Assist oder die API auszuschalten.
+Mit **Nur Administratoren und ausgewählte Benutzer dürfen ändern** prüft Media Content Guard **jede
+Änderung selbst** (Schalter ein/aus, `add_keyword`, `remove_keyword`):
+
+| Aufrufer | Erlaubt? |
+|---|---|
+| Home-Assistant-**Administratoren** | immer |
+| Benutzer unter **Zusätzlich erlaubte Benutzer** | ja |
+| **Automationen**, Zeitpläne, das System (ohne Benutzer) | ja |
+| Jeder andere Benutzer, z. B. das Konto eines Wandtablets | **nein** – Abweisung mit *Unauthorized*, nichts ändert sich, Warnung im Log |
+
+Schalter und Sensoren bleiben für alle sichtbar. Restrisiko: Automationen laufen ohne Benutzer. Bau also
+keine, die ein Kind auslösen kann und die die Sperrliste ausschaltet, und gib den Schalter nicht für
+Sprachsatelliten oder HomeKit frei (die rufen ebenfalls ohne Benutzer auf).
 
 ## Entitäten
 

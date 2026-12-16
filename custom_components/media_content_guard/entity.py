@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from homeassistant.core import Context
+from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity import Entity
 
@@ -29,6 +31,18 @@ class MediaContentGuardEntity(Entity):
             model="Keyword blocklist for media players",
             entry_type=DeviceEntryType.SERVICE,
         )
+
+    def _action_context(self) -> Context:
+        """Return the context of the service call that triggered this action.
+
+        Home Assistant sets it right before calling the entity method. It must
+        be read before the first ``await`` (``PARALLEL_UPDATES = 0`` lets calls
+        interleave). Without a context the caller is unknown -> refuse.
+        """
+        context = self._context
+        if context is None:
+            raise Unauthorized(config_entry_id=self.guard.entry.entry_id)
+        return context
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

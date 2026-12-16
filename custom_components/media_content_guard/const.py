@@ -11,6 +11,8 @@ CONF_NAME = "name"
 CONF_PLAYERS = "players"
 CONF_KEYWORDS = "keywords"  # stored as list[str]; edited as one keyword per line
 CONF_FIELDS = "fields"  # media_player attributes that are searched
+CONF_RESTRICT_CHANGES = "restrict_changes"
+CONF_ALLOWED_USERS = "allowed_users"  # list of Home Assistant user ids
 
 # Media player attributes that can be searched. The first four are the ones
 # the original YAML automation checked and are the default.
@@ -67,6 +69,10 @@ SERVICE_REMOVE_KEYWORD = "remove_keyword"
 ATTR_RULE = "rule"
 ATTR_CONFIG_ENTRY_ID = "config_entry_id"
 ATTR_KEYWORD = "keyword"
+
+# --- Guarded actions (logged on refusal, ``Unauthorized.permission``) -------
+ACTION_TURN_ON = "turn_on"
+ACTION_TURN_OFF = "turn_off"
 
 # --- Events ----------------------------------------------------------------
 EVENT_BLOCKED = f"{DOMAIN}_blocked"
