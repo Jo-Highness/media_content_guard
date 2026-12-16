@@ -1,10 +1,10 @@
 ---
 service: media_content_guard
 typ: requirements
-version: 1.0
+version: 1.1
 status: current
-stand: 2026-10-25
-quellen: [homeassistant/packages/sonos_move.yaml (Ursprung), Auftrag 2026-10-25, ADR a333581c]
+stand: 2026-12-16
+quellen: [homeassistant/packages/sonos_move.yaml (Ursprung), Auftrag 2026-10-25, ADR a333581c, ADR 62ffc1e3]
 ---
 
 # Anforderungen: Media Content Guard (HA Custom Integration)
@@ -46,6 +46,12 @@ Vorab-Blockieren vor Wiedergabebeginn, Inhalte ohne Metadaten.
 - **FR-8 Aktionen** `add_keyword`, `remove_keyword` (Ziel per Regelname oder config_entry_id;
   ein Stichwort oder Liste); remove meldet, wenn nichts entfernt wurde.
 - **FR-9 Reparaturhinweis** für nicht (mehr) existierende Player.
+- **FR-10 Zugriff je Regel:** Option „Nur Administratoren und ausgewählte Benutzer dürfen ändern"
+  (Standard aus) plus Liste zusätzlich erlaubter Benutzer (Auswahl: aktive Nicht-Admins). Ist sie an,
+  gilt für Schalter ein/aus und FR-8-Aktionen: erlaubt sind Aufrufe ohne Benutzer (Automationen,
+  System), aktive Admins und aktive gelistete Benutzer; alle anderen (auch unbekannte/deaktivierte)
+  werden vor jeder Änderung abgewiesen (HA-Standard „Unauthorized") und mit Regel, Aktion und Benutzer
+  als Warnung protokolliert. Lesen bleibt frei; die Durchsetzung (FR-4) ist davon unabhängig.
 
 ## 4. Nicht-funktionale Anforderungen
 - **NFR-1** vollständig async, lokal, keine externen Abhängigkeiten.
@@ -54,7 +60,7 @@ Vorab-Blockieren vor Wiedergabebeginn, Inhalte ohne Metadaten.
 - **NFR-3** keine Last durch Positions-Updates (nur relevante Attributwechsel auswerten).
 - **NFR-4** Entity-IDs stabil bei Umbenennung; Zustand überlebt Neustart/Reload.
 - **NFR-5** HACS/hassfest-konform; Mindest-HA 2025.2; Übersetzungen EN/DE/ES/FR.
-- **NFR-6** Diagnose ohne personenbezogene Daten (Namen, Entity-IDs, Stichwörter).
+- **NFR-6** Diagnose ohne personenbezogene Daten (Namen, Entity-IDs, Stichwörter, Benutzer-IDs).
 
 ## 5. Schnittstellen
 - Eingang: `media_player`-States/Attribute. Ausgang: `media_player.media_stop`/`media_pause`,
@@ -63,7 +69,8 @@ Vorab-Blockieren vor Wiedergabebeginn, Inhalte ohne Metadaten.
   `sensor.content_guard_<regel>_blocked_count`.
 
 ## 6. Datenmodell
-- Regel-Konfig: name, players[], keywords[], fields[].
+- Regel-Konfig: name, players[], keywords[], fields[], restrict_changes (bool, Standard false),
+  allowed_users[] (HA-Benutzer-IDs). Fehlen die letzten beiden (Regeln aus 1.0): keine Beschränkung.
 - Laufzeit je Regel (persistent): enabled, block_count, last_block{…}.
 
 ## 7. Akzeptanzkriterien
@@ -72,3 +79,5 @@ Vorab-Blockieren vor Wiedergabebeginn, Inhalte ohne Metadaten.
 - Harmloser Inhalt → kein Eingriff. Schalter aus → kein Eingriff; wieder an → sofortige Prüfung.
 - Player ignoriert Stopp → wiederholte Versuche, kein Endlos-Hämmern, Periodik greift.
 - Stichwort per Aktion ergänzt → laufender Inhalt wird sofort geprüft.
+- Beschränkung an: nicht erlaubter Benutzer schaltet aus oder ändert Stichwörter (Dashboard, REST,
+  WebSocket) → Fehler, Zustand unverändert, Log-Warnung; Admin, gelisteter Benutzer und Automation → ok.

@@ -18,13 +18,14 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES
 from homeassistant.core import (
     CALLBACK_TYPE,
+    Context,
     Event,
     EventStateChangedData,
     HomeAssistant,
     State,
     callback,
 )
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, Unauthorized
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -35,6 +36,8 @@ from homeassistant.util import dt as dt_util, slugify
 
 from . import const
 from .const import (
+    ACTION_TURN_OFF,
+    ACTION_TURN_ON,
     ATTR_BLOCKED_AT,
     ATTR_ENTRY_ID,
     ATTR_MATCHED_FIELD,
@@ -44,10 +47,12 @@ from .const import (
     ATTR_MEDIA_TITLE,
     ATTR_PLAYER,
     ATTR_RULE_NAME,
+    CONF_ALLOWED_USERS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
     CONF_PLAYERS,
+    CONF_RESTRICT_CHANGES,
     DEFAULT_FIELDS,
     DOMAIN,
     EVENT_BLOCKED,
@@ -91,6 +96,8 @@ class ContentGuard:
         self.players: list[str] = list(conf.get(CONF_PLAYERS, []))
         self.keywords: list[str] = parse_keywords(conf.get(CONF_KEYWORDS, []))
         self.fields: list[str] = list(conf.get(CONF_FIELDS) or DEFAULT_FIELDS)
+        self.restrict_changes = bool(conf.get(CONF_RESTRICT_CHANGES, False))
+        self.allowed_users: frozenset[str] = frozenset(conf.get(CONF_ALLOWED_USERS) or ())
 
         self.enabled = True
         self.block_count = 0
@@ -174,10 +181,49 @@ class ContentGuard:
             update_callback()
 
     # ------------------------------------------------------------------
+    # Access control
+    # ------------------------------------------------------------------
+    async def async_check_permission(self, context: Context, action: str) -> None:
+        """Raise :class:`Unauthorized` if ``context`` may not change this rule.
+
+        With ``restrict_changes`` enabled only these callers are allowed:
+        calls without a user (automations, the system), active admins and the
+        active users listed in ``allowed_users``. Unknown or inactive users
+        are refused (fail closed). Admins are always allowed because they can
+        switch the restriction off anyway.
+        """
+        if not self.restrict_changes:
+            return
+        user_id = context.user_id
+        if user_id is None:
+            return
+        user = await self.hass.auth.async_get_user(user_id)
+        if user is not None and user.is_active and (user.is_admin or user_id in self.allowed_users):
+            return
+        _LOGGER.warning(
+            "%s: %s refused for user %s (%s) - not allowed to change this rule",
+            self.name,
+            action,
+            user.name if user is not None else "<unknown>",
+            user_id,
+        )
+        raise Unauthorized(
+            context=context,
+            user_id=user_id,
+            config_entry_id=self.entry.entry_id,
+            permission=action,
+        )
+
+    # ------------------------------------------------------------------
     # Public actions
     # ------------------------------------------------------------------
-    async def async_set_enabled(self, enabled: bool) -> None:
-        """Switch the guard on or off. Switching on checks right away."""
+    async def async_set_enabled(self, enabled: bool, *, context: Context) -> None:
+        """Switch the guard on or off. Switching on checks right away.
+
+        ``context`` is mandatory so no caller can skip the permission check,
+        which runs before any state is touched.
+        """
+        await self.async_check_permission(context, ACTION_TURN_ON if enabled else ACTION_TURN_OFF)
         self.enabled = enabled
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY)
         self._async_notify()

@@ -26,7 +26,8 @@ players/rules, UI-maintained lists and a safety net.
 ## 3. Data
 
 Config entry (`data`, later `options` — options win): `name`, `players` (list), `keywords`
-(list of strings, stored as entered), `fields` (list of attribute names).
+(list of strings, stored as entered), `fields` (list of attribute names),
+`restrict_changes`, `allowed_users` (see 7b).
 
 Store `.storage/media_content_guard.<entry_id>`: `enabled`, `block_count`, `last_block`
 (`blocked_at`, `player`, `matched_keyword`, `matched_field`, `media_title`, `media_artist`,
@@ -73,6 +74,20 @@ without cancel races.
 `add_keyword` merges via `parse_keywords` (case-insensitive de-duplication); `remove_keyword`
 compares normalised values and raises `keyword_not_found` if nothing was removed. Both write
 the new list to the entry options → update listener reloads the entry → startup check runs.
+
+## 7b. Access control (1.1.0, ADR 62ffc1e3)
+
+Same pattern as Media Time Guard 1.4. Options `restrict_changes` (default `False`) and
+`allowed_users` (HA user ids); missing keys (entries from 1.0) read as "not restricted".
+
+- `ContentGuard.async_check_permission(context, action)`: no user → allowed; active admin or active
+  listed user → allowed; everything else → `Unauthorized` plus a warning in the log.
+- `async_set_enabled` takes a **mandatory keyword-only `context`** and checks first, so a new caller
+  cannot silently bypass it. The actions check right after resolving the rule, before reading keywords.
+- The switch passes `_action_context()`, read synchronously before the first `await` (parallel calls
+  could otherwise overwrite `self._context`). No context → `Unauthorized` (fail closed).
+- The form lists only active, non-system, non-admin users; stored ids that are no longer selectable
+  are dropped from the default so the form never fails validation.
 
 ## 8. Validation
 

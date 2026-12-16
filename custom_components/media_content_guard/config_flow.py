@@ -17,10 +17,12 @@ import voluptuous as vol
 
 from .const import (
     AVAILABLE_FIELDS,
+    CONF_ALLOWED_USERS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
     CONF_PLAYERS,
+    CONF_RESTRICT_CHANGES,
     DEFAULT_FIELDS,
     DOMAIN,
 )
@@ -40,7 +42,26 @@ def _name_in_use(hass: HomeAssistant, name: str, exclude_entry_id: str | None = 
     return False
 
 
-def _rule_schema(defaults: dict[str, Any]) -> vol.Schema:
+async def _selectable_users(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
+    """Users that can be granted access: active, real (not system), non-admin.
+
+    Admins are always allowed, so listing them would only be confusing.
+    """
+    users = [
+        user
+        for user in await hass.auth.async_get_users()
+        if user.is_active and not user.system_generated and not user.is_admin
+    ]
+    users.sort(key=lambda user: (user.name or "").casefold())
+    return [selector.SelectOptionDict(value=user.id, label=user.name or user.id) for user in users]
+
+
+async def _rule_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Schema:
+    users = await _selectable_users(hass)
+    selectable = {option["value"] for option in users}
+    # Drop users that were deleted (or became admins) since they were granted
+    # access - otherwise the stored default would fail selector validation.
+    allowed = [uid for uid in defaults.get(CONF_ALLOWED_USERS) or [] if uid in selectable]
     return vol.Schema(
         {
             vol.Required(CONF_NAME, default=defaults.get(CONF_NAME, "")): selector.TextSelector(),
@@ -63,6 +84,16 @@ def _rule_schema(defaults: dict[str, Any]) -> vol.Schema:
                     mode=selector.SelectSelectorMode.LIST,
                 )
             ),
+            vol.Required(
+                CONF_RESTRICT_CHANGES, default=bool(defaults.get(CONF_RESTRICT_CHANGES, False))
+            ): selector.BooleanSelector(),
+            vol.Optional(CONF_ALLOWED_USERS, default=allowed): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=users,
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
+                )
+            ),
         }
     )
 
@@ -74,6 +105,8 @@ def _validate(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str
         CONF_PLAYERS: list(user_input.get(CONF_PLAYERS) or []),
         CONF_KEYWORDS: parse_keywords(user_input.get(CONF_KEYWORDS, "")),
         CONF_FIELDS: [f for f in AVAILABLE_FIELDS if f in (user_input.get(CONF_FIELDS) or [])],
+        CONF_RESTRICT_CHANGES: bool(user_input.get(CONF_RESTRICT_CHANGES, False)),
+        CONF_ALLOWED_USERS: list(user_input.get(CONF_ALLOWED_USERS) or []),
     }
     errors: dict[str, str] = {}
     if not data[CONF_NAME]:
@@ -110,7 +143,7 @@ class MediaContentGuardConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._abort_if_unique_id_configured()
                 return self.async_create_entry(title=data[CONF_NAME], data=data)
         return self.async_show_form(
-            step_id="user", data_schema=_rule_schema(defaults), errors=errors
+            step_id="user", data_schema=await _rule_schema(self.hass, defaults), errors=errors
         )
 
     @staticmethod
@@ -141,5 +174,5 @@ class MediaContentGuardOptionsFlow(OptionsFlow):
                 )
                 return self.async_create_entry(data=data)
         return self.async_show_form(
-            step_id="init", data_schema=_rule_schema(defaults), errors=errors
+            step_id="init", data_schema=await _rule_schema(self.hass, defaults), errors=errors
         )

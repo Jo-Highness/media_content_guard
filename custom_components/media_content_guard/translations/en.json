@@ -8,13 +8,17 @@
           "name": "Name of the rule",
           "players": "Media players to watch",
           "keywords": "Blocklist (one keyword per line)",
-          "fields": "Check these details"
+          "fields": "Check these details",
+          "restrict_changes": "Only admins and selected users may change",
+          "allowed_users": "Additionally allowed users"
         },
         "data_description": {
           "name": "Shown as device name and used by the actions (e.g. `Living room` or `Kids content`). Must be unique.",
           "players": "One or more players. A player may also be part of several rules.",
           "keywords": "Upper/lower case does not matter and parts of words are enough: `bibi` also blocks “Bibi Blocksberg”. Empty lines are ignored.",
-          "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything."
+          "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything.",
+          "restrict_changes": "When on, all other users (e.g. a wall tablet's account) can neither switch the blocklist on or off nor add or remove keywords - also via the API. Off: everyone may.",
+          "allowed_users": "Non-admin users who may change this rule anyway. Ignored while the restriction is off."
         }
       }
     },
@@ -37,13 +41,17 @@
           "name": "Name of the rule",
           "players": "Media players to watch",
           "keywords": "Blocklist (one keyword per line)",
-          "fields": "Check these details"
+          "fields": "Check these details",
+          "restrict_changes": "Only admins and selected users may change",
+          "allowed_users": "Additionally allowed users"
         },
         "data_description": {
           "name": "Renaming keeps the existing entity IDs.",
           "players": "One or more players. A player may also be part of several rules.",
           "keywords": "Upper/lower case does not matter and parts of words are enough: `bibi` also blocks “Bibi Blocksberg”. Empty lines are ignored.",
-          "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything."
+          "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything.",
+          "restrict_changes": "When on, all other users (e.g. a wall tablet's account) can neither switch the blocklist on or off nor add or remove keywords - also via the API. Off: everyone may.",
+          "allowed_users": "Non-admin users who may change this rule anyway. Ignored while the restriction is off."
         }
       }
     },

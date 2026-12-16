@@ -5,6 +5,16 @@ All notable changes to **Media Content Guard** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-16
+
+### Added
+
+- Access control per rule: *Only admins and selected users may change* (`restrict_changes`, default
+  off) and *Additionally allowed users* (`allowed_users`) in the rule's form. When on, the switch and
+  the actions `add_keyword` / `remove_keyword` refuse all other users with `Unauthorized`; nothing
+  changes and a warning is logged. Unknown or deactivated users are refused. Automations and other
+  calls without a user keep working. Existing rules behave as before until the option is turned on.
+
 ## [1.0.0] - 2026-10-25
 
 First release. Replaces a hand-written YAML package (keyword list + `input_boolean` +

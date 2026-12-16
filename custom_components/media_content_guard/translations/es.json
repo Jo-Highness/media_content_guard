@@ -8,13 +8,17 @@
           "name": "Nombre de la regla",
           "players": "Reproductores vigilados",
           "keywords": "Lista de bloqueo (una palabra clave por línea)",
-          "fields": "Comprobar estos datos"
+          "fields": "Comprobar estos datos",
+          "restrict_changes": "Solo administradores y usuarios seleccionados pueden cambiar",
+          "allowed_users": "Usuarios permitidos adicionalmente"
         },
         "data_description": {
           "name": "Se muestra como nombre del dispositivo y lo usan las acciones (p. ej. `Salón` o `Contenido infantil`). Debe ser único.",
           "players": "Uno o varios reproductores. Un reproductor también puede pertenecer a varias reglas.",
           "keywords": "No distingue mayúsculas y minúsculas y basta con parte de la palabra: `bibi` también bloquea «Bibi Blocksberg». Las líneas vacías se ignoran.",
-          "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo."
+          "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo.",
+          "restrict_changes": "Si está activado, los demás usuarios (p. ej. la cuenta de una tableta de pared) no pueden activar ni desactivar la lista de bloqueo ni añadir o quitar palabras clave, tampoco por la API. Desactivado: todos pueden.",
+          "allowed_users": "Usuarios sin derechos de administrador que pueden cambiar esta regla de todos modos. Se ignora mientras la restricción esté desactivada."
         }
       }
     },
@@ -37,13 +41,17 @@
           "name": "Nombre de la regla",
           "players": "Reproductores vigilados",
           "keywords": "Lista de bloqueo (una palabra clave por línea)",
-          "fields": "Comprobar estos datos"
+          "fields": "Comprobar estos datos",
+          "restrict_changes": "Solo administradores y usuarios seleccionados pueden cambiar",
+          "allowed_users": "Usuarios permitidos adicionalmente"
         },
         "data_description": {
           "name": "Al renombrar se conservan los ID de entidad existentes.",
           "players": "Uno o varios reproductores. Un reproductor también puede pertenecer a varias reglas.",
           "keywords": "No distingue mayúsculas y minúsculas y basta con parte de la palabra: `bibi` también bloquea «Bibi Blocksberg». Las líneas vacías se ignoran.",
-          "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo."
+          "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo.",
+          "restrict_changes": "Si está activado, los demás usuarios (p. ej. la cuenta de una tableta de pared) no pueden activar ni desactivar la lista de bloqueo ni añadir o quitar palabras clave, tampoco por la API. Desactivado: todos pueden.",
+          "allowed_users": "Usuarios sin derechos de administrador que pueden cambiar esta regla de todos modos. Se ignora mientras la restricción esté desactivada."
         }
       }
     },

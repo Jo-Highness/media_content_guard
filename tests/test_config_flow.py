@@ -8,10 +8,12 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.media_content_guard.const import (
+    CONF_ALLOWED_USERS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
     CONF_PLAYERS,
+    CONF_RESTRICT_CHANGES,
     DEFAULT_FIELDS,
     DOMAIN,
 )
@@ -52,6 +54,8 @@ async def test_full_config_flow(hass: HomeAssistant):
         CONF_PLAYERS: [PLAYER, OTHER_PLAYER],
         CONF_KEYWORDS: ["Lego", "TKKG", "???"],
         CONF_FIELDS: list(DEFAULT_FIELDS),
+        CONF_RESTRICT_CHANGES: False,
+        CONF_ALLOWED_USERS: [],
     }
 
 

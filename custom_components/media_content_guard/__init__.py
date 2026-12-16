@@ -96,6 +96,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def _handle_add(call: ServiceCall) -> None:
         entry = _find_entry(hass, call)
+        await entry.runtime_data.async_check_permission(call.context, SERVICE_ADD_KEYWORD)
         current = entry.runtime_data.keywords
         merged = parse_keywords([*current, *call.data[ATTR_KEYWORD]])
         if merged != current:
@@ -103,6 +104,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def _handle_remove(call: ServiceCall) -> None:
         entry = _find_entry(hass, call)
+        await entry.runtime_data.async_check_permission(call.context, SERVICE_REMOVE_KEYWORD)
         current = entry.runtime_data.keywords
         drop = {normalize(keyword) for keyword in call.data[ATTR_KEYWORD]}
         remaining = [keyword for keyword in current if normalize(keyword) not in drop]
