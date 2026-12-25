@@ -1,9 +1,9 @@
 ---
 service: media_content_guard
 typ: requirements
-version: 1.1
+version: 1.2
 status: current
-stand: 2026-12-16
+stand: 2026-12-25
 quellen: [homeassistant/packages/sonos_move.yaml (Ursprung), Auftrag 2026-10-25, ADR a333581c, ADR 62ffc1e3]
 ---
 

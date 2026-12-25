@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-25
+
 ### Added
 
 - Option **Switch on again automatically after (hours)** per rule. Default `0` keeps the previous
@@ -58,4 +60,7 @@ stop-loop automation for one Sonos speaker) and keeps its behaviour.
 - Repair issue for watched players that no longer exist; diagnostics without personal data.
 - Translations: English, German, Spanish, French.
 
+[Unreleased]: https://github.com/Jo-Highness/media_content_guard/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Jo-Highness/media_content_guard/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/Jo-Highness/media_content_guard/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Jo-Highness/media_content_guard/releases/tag/v1.0.0
