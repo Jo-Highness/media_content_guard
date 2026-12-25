@@ -1,4 +1,4 @@
-pytest-homeassistant-custom-component==0.13.373
+pytest-homeassistant-custom-component==0.13.375
 pytest-cov
 # Not a dependency of its own: Home Assistant only asks for "habluetooth>=4.0" (via
 # home-assistant-bluetooth), so pip takes the newest release. The test package patches
