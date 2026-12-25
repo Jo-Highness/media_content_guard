@@ -5,6 +5,26 @@ All notable changes to **Media Content Guard** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Option **Switch on again automatically after (hours)** per rule. Default `0` keeps the previous
+  behaviour. The deadline survives restarts; the switch shows it as `turns_on_at` and `off_since`.
+- Repair issue when a rule without that option has been switched off for 7 days – a forgotten
+  switch looked like a broken blocklist.
+- Action `media_content_guard.check`: returns for every player of a rule what is playing and why
+  it is stopped or not.
+
+### Changed
+
+- Players that support neither stop nor pause are turned off.
+
+### Fixed
+
+- The repair issue about missing players was only evaluated once after the start: a player that
+  loaded late stayed reported, one removed later was never reported. It is now kept up to date.
+
 ## [1.1.0] - 2026-12-16
 
 ### Added

@@ -51,7 +51,9 @@ Unterschiedliche Listen für unterschiedliche Räume? Einfach eine weitere Regel
 - 🛟 **Verpasst nichts** – geprüft wird beim Start der Wiedergabe, bei jedem Titel-/Albumwechsel,
   direkt nach dem Start von Home Assistant oder einer Listenänderung, beim Einschalten und als
   Sicherheitsnetz alle 30 Sekunden.
-- 🔕 **Ein/Aus-Schalter pro Regel** – der Zustand übersteht Neustarts.
+- 🔕 **Ein/Aus-Schalter pro Regel** – der Zustand übersteht Neustarts. Auf Wunsch schaltet
+  sich die Regel nach einigen Stunden selbst wieder ein; ist sie eine Woche lang aus, erscheint ein
+  Hinweis unter *Reparaturen*.
 - 📒 **Logbuch-Eintrag und Ereignis** bei jedem Stopp (`media_content_guard_blocked`) – ideal
   für eine Push-Benachrichtigung.
 - 🌍 **Mehrsprachig** – Deutsch, Englisch, Spanisch und Französisch.
@@ -64,8 +66,8 @@ Ein Komfort-Werkzeug, keine Kindersicherung:
 - Es sieht nur, was der Player an Home Assistant meldet. Ohne Titel (manche Radiosender,
   AirPlay/Bluetooth vom Handy, TV-Eingang) gibt es nichts zu vergleichen.
 - Es reagiert *nachdem* die Wiedergabe begonnen hat – die erste Sekunde kann zu hören sein.
-- Gestoppt wird mit `media_player.media_stop` (bzw. `media_pause`, wenn der Player nicht
-  stoppen kann). Ein Player, der offline ist oder den Befehl ignoriert, spielt weiter; der
+- Gestoppt wird mit `media_player.media_stop` (bzw. `media_pause` oder `turn_off`, wenn der
+  Player nicht stoppen kann). Ein Player, der offline ist oder den Befehl ignoriert, spielt weiter; der
   Versuch wird protokolliert und wiederholt.
 - Standardmäßig kann jeder mit Zugriff auf Home Assistant die Regel ausschalten oder die Liste per
   Aktion ändern. Das lässt sich [beschränken](#wer-darf-eine-regel-ändern).
@@ -104,6 +106,7 @@ Einrichtung und spätere Änderungen (**Konfigurieren** an der Regel) verwenden 
 | **Überwachte Media-Player** | Ein oder mehrere `media_player`. |
 | **Sperrliste** | Ein Stichwort pro Zeile. Groß-/Kleinschreibung egal, Wortteile genügen, leere Zeilen und Doppelte fallen weg. |
 | **Diese Angaben prüfen** | Welche Medienangaben durchsucht werden. Standard: Titel, Album, Interpret, Content-ID. Optional: Playlist, Serie, Sender, App, Quelle. |
+| **Automatisch wieder einschalten nach** | Stunden, nach denen sich eine ausgeschaltete Sperrliste von selbst wieder einschaltet. Standard `0`: bleibt aus. |
 | **Nur Administratoren und ausgewählte Benutzer dürfen ändern** | Standard: aus. Siehe [Wer darf eine Regel ändern?](#wer-darf-eine-regel-ändern) |
 | **Zusätzlich erlaubte Benutzer** | Benutzer ohne Adminrechte, die die Regel trotzdem ändern dürfen. |
 
@@ -134,7 +137,7 @@ Kleinbuchstaben mit Unterstrichen, z. B. `wohnzimmer`:
 
 | Entität | Typ | Zweck |
 |---|---|---|
-| `switch.content_guard_<regel>_active` | Schalter | **Sperrliste aktiv** – aus = es wird nichts gestoppt. Attribute `players`, `keyword_count`. |
+| `switch.content_guard_<regel>_active` | Schalter | **Sperrliste aktiv** – aus = es wird nichts gestoppt. Attribute `players`, `keyword_count`, `off_since`, `turns_on_at`. |
 | `sensor.content_guard_<regel>_last_blocked` | Sensor (Zeitstempel) | Wann zuletzt gestoppt wurde. Attribute `player`, `matched_keyword`, `matched_field`, `media_title`, `media_artist`, `media_album_name`. |
 | `sensor.content_guard_<regel>_blocked_count` | Sensor (steigend) | Wie oft diese Regel schon gestoppt hat. |
 
@@ -145,14 +148,19 @@ eine **Reparatur** welcher – diese Player sind erst wieder geschützt, wenn du
 
 ## Aktionen
 
-Beide Aktionen adressieren eine Regel, entweder über **`rule`** (Name, Groß-/Kleinschreibung
+Alle Aktionen adressieren eine Regel, entweder über **`rule`** (Name, Groß-/Kleinschreibung
 egal) oder über **`config_entry_id`** (bleibt nach Umbenennen gültig). `keyword` nimmt ein
 Stichwort oder eine Liste.
 
 | Aktion | Beschreibung |
 |---|---|
 | `media_content_guard.add_keyword` | Fügt Stichwörter hinzu (Doppelte werden ignoriert). Was gerade läuft, wird sofort geprüft. |
+| `media_content_guard.check` | Erklärt für jeden Player, warum die Regel ihn stoppt oder nicht (liefert eine Antwort, ändert nichts). |
 | `media_content_guard.remove_keyword` | Entfernt Stichwörter. Meldet verständlich, wenn keines davon auf der Liste steht. |
+
+`media_content_guard.check` liest nur. In der Antwort steht je Player, was läuft und ob die Regel
+es stoppen würde: `result` ist `blocked` (Treffer), `no_match` (kein Treffer), `not_playing` oder
+`missing` (Player fehlt); `searched` zeigt die Angaben, mit denen verglichen wird.
 
 ## Ereignis
 
@@ -222,8 +230,9 @@ Wer bisher eine selbstgebaute Automation bzw. ein Package mit Stichwortliste nut
 ## Fehlersuche / FAQ
 
 **Etwas von der Liste wird nicht gestoppt.**
-Unter *Entwicklerwerkzeuge → Zustände* den Player ansehen, während er spielt: Steht das
-Stichwort wirklich in `media_title`, `media_album_name`, `media_artist` oder
+Während es läuft, unter *Entwicklerwerkzeuge → Aktionen* die Aktion `media_content_guard.check`
+ausführen. Sie zeigt, ob die Regel an ist, ob der Lautsprecher dazugehört und welche Angaben er
+meldet. Steht das Stichwort wirklich in `media_title`, `media_album_name`, `media_artist` oder
 `media_content_id`? Hörspiele tragen den Seriennamen oft nur im Album. Steht es in einem anderen
 Attribut, dieses unter **Diese Angaben prüfen** aktivieren. Außerdem prüfen, ob der Schalter der
 Regel an ist und keine Reparatur zu fehlenden Playern offen ist.

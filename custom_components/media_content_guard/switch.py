@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import MediaContentGuardConfigEntry
-from .const import ATTR_KEYWORD_COUNT, ATTR_PLAYERS
+from .const import ATTR_KEYWORD_COUNT, ATTR_OFF_SINCE, ATTR_PLAYERS, ATTR_TURNS_ON_AT
 from .entity import MediaContentGuardEntity
 from .guard import ContentGuard
 
@@ -43,6 +43,8 @@ class GuardActiveSwitch(MediaContentGuardEntity, SwitchEntity):
         return {
             ATTR_PLAYERS: list(self.guard.players),
             ATTR_KEYWORD_COUNT: len(self.guard.keywords),
+            ATTR_OFF_SINCE: self.guard.off_since,
+            ATTR_TURNS_ON_AT: self.guard.turns_on_at,
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:

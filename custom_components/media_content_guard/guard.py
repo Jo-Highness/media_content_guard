@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 from typing import Any
 
@@ -15,7 +15,7 @@ from homeassistant.components.media_player import (
     MediaPlayerEntityFeature,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES
+from homeassistant.const import ATTR_ENTITY_ID, ATTR_SUPPORTED_FEATURES, SERVICE_TURN_OFF
 from homeassistant.core import (
     CALLBACK_TYPE,
     Context,
@@ -48,6 +48,7 @@ from .const import (
     ATTR_PLAYER,
     ATTR_RULE_NAME,
     CONF_ALLOWED_USERS,
+    CONF_AUTO_ENABLE_HOURS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
@@ -56,7 +57,12 @@ from .const import (
     DEFAULT_FIELDS,
     DOMAIN,
     EVENT_BLOCKED,
+    OFF_REMINDER_AFTER,
     POLL_INTERVAL,
+    RESULT_BLOCKED,
+    RESULT_MISSING,
+    RESULT_NO_MATCH,
+    RESULT_NOT_PLAYING,
     SAVE_DELAY,
     STATE_PLAYING,
     STORAGE_KEY_PREFIX,
@@ -70,6 +76,11 @@ _LOGGER = logging.getLogger(__name__)
 def missing_players_issue_id(entry_id: str) -> str:
     """Return the repair issue id for missing players of an entry."""
     return f"missing_players_{entry_id}"
+
+
+def switched_off_issue_id(entry_id: str) -> str:
+    """Return the repair issue id for a rule that has been off for long."""
+    return f"switched_off_{entry_id}"
 
 
 class ContentGuard:
@@ -99,7 +110,10 @@ class ContentGuard:
         self.restrict_changes = bool(conf.get(CONF_RESTRICT_CHANGES, False))
         self.allowed_users: frozenset[str] = frozenset(conf.get(CONF_ALLOWED_USERS) or ())
 
+        self.auto_enable_after = timedelta(hours=float(conf.get(CONF_AUTO_ENABLE_HOURS) or 0))
+
         self.enabled = True
+        self.off_since: datetime | None = None
         self.block_count = 0
         self.last_block: dict[str, Any] | None = None
 
@@ -109,6 +123,7 @@ class ContentGuard:
         self._tasks: dict[str, asyncio.Task[None]] = {}
         self._listeners: list[CALLBACK_TYPE] = []
         self._unloaded = False
+        self._missing: list[str] | None = None
 
     # ------------------------------------------------------------------
     # Lifecycle
@@ -117,6 +132,10 @@ class ContentGuard:
         """Restore the saved state and start watching the players."""
         stored = await self._store.async_load() or {}
         self.enabled = bool(stored.get("enabled", True))
+        if not self.enabled:
+            # Stores written before this field existed: count from now on.
+            off_since = dt_util.parse_datetime(stored.get("off_since") or "")
+            self.off_since = off_since or dt_util.utcnow()
         self.block_count = int(stored.get("block_count", 0))
         self.last_block = stored.get("last_block")
 
@@ -145,8 +164,17 @@ class ContentGuard:
 
     @callback
     def async_check_missing_players(self) -> None:
-        """Raise (or clear) a repair issue for players that no longer exist."""
+        """Raise (or clear) a repair issue for players that no longer exist.
+
+        Repeated with every poll: a player that loads late clears the issue, and
+        one that is removed while Home Assistant runs is reported.
+        """
+        if not self.hass.is_running:
+            return
         missing = [p for p in self.players if self.hass.states.get(p) is None]
+        if missing == self._missing:
+            return
+        self._missing = missing
         issue_id = missing_players_issue_id(self.entry.entry_id)
         if not missing:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)
@@ -224,17 +252,86 @@ class ContentGuard:
         which runs before any state is touched.
         """
         await self.async_check_permission(context, ACTION_TURN_ON if enabled else ACTION_TURN_OFF)
+        self._async_apply_enabled(enabled)
+
+    @callback
+    def _async_apply_enabled(self, enabled: bool) -> None:
+        if enabled:
+            self.off_since = None
+        elif self.enabled or self.off_since is None:
+            self.off_since = dt_util.utcnow()
         self.enabled = enabled
         self._store.async_delay_save(self._data_to_save, SAVE_DELAY)
         self._async_notify()
         if enabled:
+            ir.async_delete_issue(self.hass, DOMAIN, switched_off_issue_id(self.entry.entry_id))
             self.async_check_all()
+
+    @property
+    def turns_on_at(self) -> datetime | None:
+        """When the rule switches itself on again (``None`` = it does not)."""
+        if self.off_since is None or not self.auto_enable_after:
+            return None
+        return self.off_since + self.auto_enable_after
+
+    @callback
+    def async_check_switched_off(self) -> None:
+        """Switch on again when due, or remind of a rule that was left off."""
+        if self.enabled or self.off_since is None:
+            return
+        now = dt_util.utcnow()
+        if self.turns_on_at is not None:
+            if now >= self.turns_on_at:
+                _LOGGER.info("%s: switched on again automatically", self.name)
+                self._async_apply_enabled(True)
+            return
+        if now - self.off_since < OFF_REMINDER_AFTER:
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            switched_off_issue_id(self.entry.entry_id),
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="switched_off",
+            translation_placeholders={
+                "name": self.name,
+                "date": dt_util.as_local(self.off_since).date().isoformat(),
+            },
+        )
 
     def match_state(self, state: State | None) -> Match | None:
         """Return the keyword match for a player state (``None`` = harmless)."""
         if state is None or not self.keywords:
             return None
         return find_match(state.attributes, self.keywords, self.fields)
+
+    def explain(self) -> dict[str, Any]:
+        """Tell for every player whether this rule would stop it, and why (not)."""
+        players = []
+        for entity_id in self.players:
+            state = self.hass.states.get(entity_id)
+            match = self.match_state(state)
+            if state is None:
+                result = RESULT_MISSING
+            elif state.state != STATE_PLAYING:
+                result = RESULT_NOT_PLAYING
+            else:
+                result = RESULT_BLOCKED if match else RESULT_NO_MATCH
+            players.append(
+                {
+                    ATTR_ENTITY_ID: entity_id,
+                    "state": state.state if state else None,
+                    "result": result,
+                    ATTR_MATCHED_KEYWORD: match.keyword if match else None,
+                    ATTR_MATCHED_FIELD: match.field if match else None,
+                    "searched": {
+                        field: state.attributes.get(field) if state else None
+                        for field in self.fields
+                    },
+                }
+            )
+        return {ATTR_RULE_NAME: self.name, "active": self.enabled, "players": players}
 
     @callback
     def async_check_all(self) -> None:
@@ -266,6 +363,8 @@ class ContentGuard:
 
     @callback
     def _async_poll(self, _now: datetime) -> None:
+        self.async_check_missing_players()
+        self.async_check_switched_off()
         self.async_check_all()
 
     @callback
@@ -319,15 +418,14 @@ class ContentGuard:
                 self._tasks.pop(entity_id, None)
 
     async def _async_stop(self, state: State) -> None:
-        """Stop the player; fall back to pause if it cannot stop."""
+        """Stop the player; fall back to pause, then to turning it off."""
         features = int(state.attributes.get(ATTR_SUPPORTED_FEATURES) or 0)
         service = SERVICE_MEDIA_STOP
-        if (
-            features
-            and not features & MediaPlayerEntityFeature.STOP
-            and features & MediaPlayerEntityFeature.PAUSE
-        ):
-            service = SERVICE_MEDIA_PAUSE
+        if not features & MediaPlayerEntityFeature.STOP:
+            if features & MediaPlayerEntityFeature.PAUSE:
+                service = SERVICE_MEDIA_PAUSE
+            elif features & MediaPlayerEntityFeature.TURN_OFF:
+                service = SERVICE_TURN_OFF
         try:
             async with asyncio.timeout(const.STOP_CALL_TIMEOUT):
                 await self.hass.services.async_call(
@@ -386,6 +484,7 @@ class ContentGuard:
     def _data_to_save(self) -> dict[str, Any]:
         return {
             "enabled": self.enabled,
+            "off_since": self.off_since.isoformat() if self.off_since else None,
             "block_count": self.block_count,
             "last_block": self.last_block,
         }

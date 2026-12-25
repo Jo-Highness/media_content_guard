@@ -1,3 +1,14 @@
+check:
+  fields:
+    rule:
+      example: Living room
+      selector:
+        text:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: media_content_guard
+
 add_keyword:
   fields:
     rule:

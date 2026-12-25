@@ -9,6 +9,7 @@
           "players": "Lecteurs surveillés",
           "keywords": "Liste de blocage (un mot-clé par ligne)",
           "fields": "Vérifier ces informations",
+          "auto_enable_hours": "Réactiver automatiquement après (heures)",
           "restrict_changes": "Seuls les administrateurs et les utilisateurs choisis peuvent modifier",
           "allowed_users": "Utilisateurs autorisés en plus"
         },
@@ -17,6 +18,7 @@
           "players": "Un ou plusieurs lecteurs. Un lecteur peut aussi faire partie de plusieurs règles.",
           "keywords": "Majuscules et minuscules sont indifférentes et une partie du mot suffit : `bibi` bloque aussi « Bibi Blocksberg ». Les lignes vides sont ignorées.",
           "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout.",
+          "auto_enable_hours": "Si la liste de blocage est désactivée, elle se réactive d'elle-même après ce délai. 0 : elle reste désactivée jusqu'à ce que quelqu'un l'active.",
           "restrict_changes": "Activé : les autres utilisateurs (p. ex. le compte d'une tablette murale) ne peuvent ni activer ou désactiver la liste de blocage, ni ajouter ou retirer des mots-clés, y compris via l'API. Désactivé : tout le monde peut.",
           "allowed_users": "Utilisateurs non administrateurs qui peuvent quand même modifier cette règle. Ignoré tant que la restriction est désactivée."
         }
@@ -42,6 +44,7 @@
           "players": "Lecteurs surveillés",
           "keywords": "Liste de blocage (un mot-clé par ligne)",
           "fields": "Vérifier ces informations",
+          "auto_enable_hours": "Réactiver automatiquement après (heures)",
           "restrict_changes": "Seuls les administrateurs et les utilisateurs choisis peuvent modifier",
           "allowed_users": "Utilisateurs autorisés en plus"
         },
@@ -50,6 +53,7 @@
           "players": "Un ou plusieurs lecteurs. Un lecteur peut aussi faire partie de plusieurs règles.",
           "keywords": "Majuscules et minuscules sont indifférentes et une partie du mot suffit : `bibi` bloque aussi « Bibi Blocksberg ». Les lignes vides sont ignorées.",
           "fields": "Informations multimédia dans lesquelles les mots-clés sont recherchés. Titre, album, artiste et ID de contenu couvrent presque tout.",
+          "auto_enable_hours": "Si la liste de blocage est désactivée, elle se réactive d'elle-même après ce délai. 0 : elle reste désactivée jusqu'à ce que quelqu'un l'active.",
           "restrict_changes": "Activé : les autres utilisateurs (p. ex. le compte d'une tablette murale) ne peuvent ni activer ou désactiver la liste de blocage, ni ajouter ou retirer des mots-clés, y compris via l'API. Désactivé : tout le monde peut.",
           "allowed_users": "Utilisateurs non administrateurs qui peuvent quand même modifier cette règle. Ignoré tant que la restriction est désactivée."
         }
@@ -79,6 +83,20 @@
     }
   },
   "services": {
+    "check": {
+      "name": "Vérifier la règle",
+      "description": "Indique pour chaque lecteur d'une règle ce qui est lu, si la règle l'arrêterait et pourquoi (pas).",
+      "fields": {
+        "rule": {
+          "name": "Règle",
+          "description": "Nom de la règle. Vous pouvez aussi choisir l'entrée de configuration."
+        },
+        "config_entry_id": {
+          "name": "Règle (entrée de configuration)",
+          "description": "L'entrée Media Content Guard. Reste valable si la règle est renommée."
+        }
+      }
+    },
     "add_keyword": {
       "name": "Ajouter un mot-clé",
       "description": "Ajoute un ou plusieurs mots-clés à la liste de blocage d'une règle. Ce qui est en cours de lecture est vérifié à nouveau aussitôt.",
@@ -126,6 +144,12 @@
           },
           "keyword_count": {
             "name": "Nombre de mots-clés"
+          },
+          "off_since": {
+            "name": "Désactivée depuis"
+          },
+          "turns_on_at": {
+            "name": "Se réactive à"
           }
         }
       }
@@ -178,6 +202,10 @@
     "missing_players": {
       "title": "Media Content Guard : lecteurs manquants pour {name}",
       "description": "La règle **{name}** surveille des lecteurs qui n'existent plus : {entities}\n\nCes lecteurs **ne sont pas protégés**. Si vous avez renommé ou remplacé une enceinte, ouvrez **Paramètres → Appareils et services → Media Content Guard → {name} → Configurer** et choisissez les lecteurs actuels."
+    },
+    "switched_off": {
+      "title": "Media Content Guard : {name} est désactivée depuis longtemps",
+      "description": "La liste de blocage de la règle **{name}** est désactivée depuis le {date}, rien n'est donc arrêté.\n\nRéactivez **Liste de blocage active**. Pour que cela se fasse tout seul à l'avenir, réglez **Réactiver automatiquement après** dans **Paramètres → Appareils et services → Media Content Guard → {name} → Configurer**. Si la règle est désactivée volontairement, ignorez cet avis."
     }
   }
 }

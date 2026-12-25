@@ -9,6 +9,7 @@
           "players": "Media players to watch",
           "keywords": "Blocklist (one keyword per line)",
           "fields": "Check these details",
+          "auto_enable_hours": "Switch on again automatically after (hours)",
           "restrict_changes": "Only admins and selected users may change",
           "allowed_users": "Additionally allowed users"
         },
@@ -17,6 +18,7 @@
           "players": "One or more players. A player may also be part of several rules.",
           "keywords": "Upper/lower case does not matter and parts of words are enough: `bibi` also blocks “Bibi Blocksberg”. Empty lines are ignored.",
           "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything.",
+          "auto_enable_hours": "If the blocklist is switched off, it switches itself on again after this time. 0: it stays off until someone switches it on.",
           "restrict_changes": "When on, all other users (e.g. a wall tablet's account) can neither switch the blocklist on or off nor add or remove keywords - also via the API. Off: everyone may.",
           "allowed_users": "Non-admin users who may change this rule anyway. Ignored while the restriction is off."
         }
@@ -42,6 +44,7 @@
           "players": "Media players to watch",
           "keywords": "Blocklist (one keyword per line)",
           "fields": "Check these details",
+          "auto_enable_hours": "Switch on again automatically after (hours)",
           "restrict_changes": "Only admins and selected users may change",
           "allowed_users": "Additionally allowed users"
         },
@@ -50,6 +53,7 @@
           "players": "One or more players. A player may also be part of several rules.",
           "keywords": "Upper/lower case does not matter and parts of words are enough: `bibi` also blocks “Bibi Blocksberg”. Empty lines are ignored.",
           "fields": "Media details that are searched for the keywords. Title, album, artist and content ID cover almost everything.",
+          "auto_enable_hours": "If the blocklist is switched off, it switches itself on again after this time. 0: it stays off until someone switches it on.",
           "restrict_changes": "When on, all other users (e.g. a wall tablet's account) can neither switch the blocklist on or off nor add or remove keywords - also via the API. Off: everyone may.",
           "allowed_users": "Non-admin users who may change this rule anyway. Ignored while the restriction is off."
         }
@@ -79,6 +83,20 @@
     }
   },
   "services": {
+    "check": {
+      "name": "Check rule",
+      "description": "Tells for each player of a rule what is playing, whether the rule would stop it and why (not).",
+      "fields": {
+        "rule": {
+          "name": "Rule",
+          "description": "Name of the rule. Alternatively choose the config entry."
+        },
+        "config_entry_id": {
+          "name": "Rule (config entry)",
+          "description": "The Media Content Guard entry. Stays valid when the rule is renamed."
+        }
+      }
+    },
     "add_keyword": {
       "name": "Add keyword",
       "description": "Adds one or more keywords to the blocklist of a rule. Content that is playing right now is checked again immediately.",
@@ -126,6 +144,12 @@
           },
           "keyword_count": {
             "name": "Number of keywords"
+          },
+          "off_since": {
+            "name": "Off since"
+          },
+          "turns_on_at": {
+            "name": "Switches on at"
           }
         }
       }
@@ -178,6 +202,10 @@
     "missing_players": {
       "title": "Media Content Guard: players missing for {name}",
       "description": "The rule **{name}** watches media players that no longer exist: {entities}\n\nThese players are **not protected**. If you renamed or replaced a speaker, open **Settings → Devices & services → Media Content Guard → {name} → Configure** and select the current players."
+    },
+    "switched_off": {
+      "title": "Media Content Guard: {name} has been switched off for a while",
+      "description": "The blocklist of the rule **{name}** has been off since {date}, so nothing is being stopped.\n\nSwitch **Blocklist active** on again. To have this happen by itself in future, set **Switch on again automatically after** under **Settings → Devices & services → Media Content Guard → {name} → Configure**. If the rule is off on purpose, ignore this notice."
     }
   }
 }

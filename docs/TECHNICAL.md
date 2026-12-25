@@ -29,7 +29,7 @@ Config entry (`data`, later `options` — options win): `name`, `players` (list)
 (list of strings, stored as entered), `fields` (list of attribute names),
 `restrict_changes`, `allowed_users` (see 7b).
 
-Store `.storage/media_content_guard.<entry_id>`: `enabled`, `block_count`, `last_block`
+Store `.storage/media_content_guard.<entry_id>`: `enabled`, `off_since`, `block_count`, `last_block`
 (`blocked_at`, `player`, `matched_keyword`, `matched_field`, `media_title`, `media_artist`,
 `media_album_name`). Saved delayed (5 s) on change and immediately on unload, so a reload right
 after a switch change reads the new value.
@@ -53,7 +53,7 @@ after a switch change reads the new value.
 Per player at most one loop. Each round re-reads the state and re-matches; it ends as soon as
 the guard is off/unloaded, the player is not `playing`, or the content no longer matches. In the
 first round the block is recorded (counter, `last_block`, event, entity update) — one record per
-run, not per retry. Then `media_stop` (or `media_pause` when the player advertises PAUSE but not
+run, not per retry. Then `media_stop` (or `turn_off` when it only knows that, or `media_pause` when the player advertises PAUSE but not
 STOP), with a 10 s timeout; errors are logged, not raised. Sleep 2 s, at most 15 rounds; after
 that a warning is logged and the 30 s poll takes over.
 

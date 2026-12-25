@@ -9,6 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.media_content_guard.const import (
     CONF_ALLOWED_USERS,
+    CONF_AUTO_ENABLE_HOURS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
@@ -54,6 +55,7 @@ async def test_full_config_flow(hass: HomeAssistant):
         CONF_PLAYERS: [PLAYER, OTHER_PLAYER],
         CONF_KEYWORDS: ["Lego", "TKKG", "???"],
         CONF_FIELDS: list(DEFAULT_FIELDS),
+        CONF_AUTO_ENABLE_HOURS: 0,
         CONF_RESTRICT_CHANGES: False,
         CONF_ALLOWED_USERS: [],
     }

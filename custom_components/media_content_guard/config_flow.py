@@ -16,8 +16,10 @@ from homeassistant.helpers import selector
 import voluptuous as vol
 
 from .const import (
+    AUTO_ENABLE_HOURS_MAX,
     AVAILABLE_FIELDS,
     CONF_ALLOWED_USERS,
+    CONF_AUTO_ENABLE_HOURS,
     CONF_FIELDS,
     CONF_KEYWORDS,
     CONF_NAME,
@@ -84,6 +86,17 @@ async def _rule_schema(hass: HomeAssistant, defaults: dict[str, Any]) -> vol.Sch
                     mode=selector.SelectSelectorMode.LIST,
                 )
             ),
+            vol.Optional(
+                CONF_AUTO_ENABLE_HOURS, default=defaults.get(CONF_AUTO_ENABLE_HOURS, 0)
+            ): selector.NumberSelector(
+                selector.NumberSelectorConfig(
+                    min=0,
+                    max=AUTO_ENABLE_HOURS_MAX,
+                    step=1,
+                    unit_of_measurement="h",
+                    mode=selector.NumberSelectorMode.BOX,
+                )
+            ),
             vol.Required(
                 CONF_RESTRICT_CHANGES, default=bool(defaults.get(CONF_RESTRICT_CHANGES, False))
             ): selector.BooleanSelector(),
@@ -105,6 +118,7 @@ def _validate(user_input: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str
         CONF_PLAYERS: list(user_input.get(CONF_PLAYERS) or []),
         CONF_KEYWORDS: parse_keywords(user_input.get(CONF_KEYWORDS, "")),
         CONF_FIELDS: [f for f in AVAILABLE_FIELDS if f in (user_input.get(CONF_FIELDS) or [])],
+        CONF_AUTO_ENABLE_HOURS: int(user_input.get(CONF_AUTO_ENABLE_HOURS) or 0),
         CONF_RESTRICT_CHANGES: bool(user_input.get(CONF_RESTRICT_CHANGES, False)),
         CONF_ALLOWED_USERS: list(user_input.get(CONF_ALLOWED_USERS) or []),
     }

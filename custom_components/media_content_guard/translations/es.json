@@ -9,6 +9,7 @@
           "players": "Reproductores vigilados",
           "keywords": "Lista de bloqueo (una palabra clave por línea)",
           "fields": "Comprobar estos datos",
+          "auto_enable_hours": "Volver a activar automáticamente tras (horas)",
           "restrict_changes": "Solo administradores y usuarios seleccionados pueden cambiar",
           "allowed_users": "Usuarios permitidos adicionalmente"
         },
@@ -17,6 +18,7 @@
           "players": "Uno o varios reproductores. Un reproductor también puede pertenecer a varias reglas.",
           "keywords": "No distingue mayúsculas y minúsculas y basta con parte de la palabra: `bibi` también bloquea «Bibi Blocksberg». Las líneas vacías se ignoran.",
           "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo.",
+          "auto_enable_hours": "Si se desactiva la lista de bloqueo, se vuelve a activar sola tras este tiempo. 0: queda desactivada hasta que alguien la active.",
           "restrict_changes": "Si está activado, los demás usuarios (p. ej. la cuenta de una tableta de pared) no pueden activar ni desactivar la lista de bloqueo ni añadir o quitar palabras clave, tampoco por la API. Desactivado: todos pueden.",
           "allowed_users": "Usuarios sin derechos de administrador que pueden cambiar esta regla de todos modos. Se ignora mientras la restricción esté desactivada."
         }
@@ -42,6 +44,7 @@
           "players": "Reproductores vigilados",
           "keywords": "Lista de bloqueo (una palabra clave por línea)",
           "fields": "Comprobar estos datos",
+          "auto_enable_hours": "Volver a activar automáticamente tras (horas)",
           "restrict_changes": "Solo administradores y usuarios seleccionados pueden cambiar",
           "allowed_users": "Usuarios permitidos adicionalmente"
         },
@@ -50,6 +53,7 @@
           "players": "Uno o varios reproductores. Un reproductor también puede pertenecer a varias reglas.",
           "keywords": "No distingue mayúsculas y minúsculas y basta con parte de la palabra: `bibi` también bloquea «Bibi Blocksberg». Las líneas vacías se ignoran.",
           "fields": "Datos multimedia en los que se buscan las palabras clave. Título, álbum, artista e ID de contenido cubren casi todo.",
+          "auto_enable_hours": "Si se desactiva la lista de bloqueo, se vuelve a activar sola tras este tiempo. 0: queda desactivada hasta que alguien la active.",
           "restrict_changes": "Si está activado, los demás usuarios (p. ej. la cuenta de una tableta de pared) no pueden activar ni desactivar la lista de bloqueo ni añadir o quitar palabras clave, tampoco por la API. Desactivado: todos pueden.",
           "allowed_users": "Usuarios sin derechos de administrador que pueden cambiar esta regla de todos modos. Se ignora mientras la restricción esté desactivada."
         }
@@ -79,6 +83,20 @@
     }
   },
   "services": {
+    "check": {
+      "name": "Comprobar regla",
+      "description": "Indica para cada reproductor de una regla qué suena, si la regla lo detendría y por qué (no).",
+      "fields": {
+        "rule": {
+          "name": "Regla",
+          "description": "Nombre de la regla. Como alternativa, elige la entrada de configuración."
+        },
+        "config_entry_id": {
+          "name": "Regla (entrada de configuración)",
+          "description": "La entrada de Media Content Guard. Sigue siendo válida si se renombra la regla."
+        }
+      }
+    },
     "add_keyword": {
       "name": "Añadir palabra clave",
       "description": "Añade una o varias palabras clave a la lista de bloqueo de una regla. Lo que suena ahora se vuelve a comprobar al instante.",
@@ -126,6 +144,12 @@
           },
           "keyword_count": {
             "name": "Número de palabras clave"
+          },
+          "off_since": {
+            "name": "Desactivada desde"
+          },
+          "turns_on_at": {
+            "name": "Se activa a las"
           }
         }
       }
@@ -178,6 +202,10 @@
     "missing_players": {
       "title": "Media Content Guard: faltan reproductores en {name}",
       "description": "La regla **{name}** vigila reproductores que ya no existen: {entities}\n\nEstos reproductores **no están protegidos**. Si has renombrado o sustituido un altavoz, abre **Ajustes → Dispositivos y servicios → Media Content Guard → {name} → Configurar** y elige los reproductores actuales."
+    },
+    "switched_off": {
+      "title": "Media Content Guard: {name} lleva tiempo desactivada",
+      "description": "La lista de bloqueo de la regla **{name}** está desactivada desde {date}, así que no se detiene nada.\n\nVuelve a activar **Lista de bloqueo activa**. Para que ocurra solo en el futuro, ajusta **Volver a activar automáticamente tras** en **Ajustes → Dispositivos y servicios → Media Content Guard → {name} → Configurar**. Si la regla está desactivada a propósito, ignora este aviso."
     }
   }
 }

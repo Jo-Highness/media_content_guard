@@ -9,6 +9,7 @@
           "players": "Überwachte Media-Player",
           "keywords": "Sperrliste (ein Stichwort pro Zeile)",
           "fields": "Diese Angaben prüfen",
+          "auto_enable_hours": "Automatisch wieder einschalten nach (Stunden)",
           "restrict_changes": "Nur Administratoren und ausgewählte Benutzer dürfen ändern",
           "allowed_users": "Zusätzlich erlaubte Benutzer"
         },
@@ -17,6 +18,7 @@
           "players": "Ein oder mehrere Player. Ein Player darf auch zu mehreren Regeln gehören.",
           "keywords": "Groß-/Kleinschreibung spielt keine Rolle, Wortteile genügen: `bibi` sperrt auch „Bibi Blocksberg“. Leere Zeilen werden ignoriert.",
           "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab.",
+          "auto_enable_hours": "Wird die Sperrliste ausgeschaltet, schaltet sie sich nach dieser Zeit von selbst wieder ein. 0: bleibt aus, bis sie jemand einschaltet.",
           "restrict_changes": "Wenn an, können alle anderen Benutzer (z. B. das Konto eines Wandtablets) die Sperrliste weder ein- oder ausschalten noch Stichwörter hinzufügen oder entfernen – auch nicht über die API. Aus: alle dürfen.",
           "allowed_users": "Benutzer ohne Adminrechte, die diese Regel trotzdem ändern dürfen. Wird ignoriert, solange die Beschränkung aus ist."
         }
@@ -42,6 +44,7 @@
           "players": "Überwachte Media-Player",
           "keywords": "Sperrliste (ein Stichwort pro Zeile)",
           "fields": "Diese Angaben prüfen",
+          "auto_enable_hours": "Automatisch wieder einschalten nach (Stunden)",
           "restrict_changes": "Nur Administratoren und ausgewählte Benutzer dürfen ändern",
           "allowed_users": "Zusätzlich erlaubte Benutzer"
         },
@@ -50,6 +53,7 @@
           "players": "Ein oder mehrere Player. Ein Player darf auch zu mehreren Regeln gehören.",
           "keywords": "Groß-/Kleinschreibung spielt keine Rolle, Wortteile genügen: `bibi` sperrt auch „Bibi Blocksberg“. Leere Zeilen werden ignoriert.",
           "fields": "Medienangaben, in denen nach den Stichwörtern gesucht wird. Titel, Album, Interpret und Content-ID decken fast alles ab.",
+          "auto_enable_hours": "Wird die Sperrliste ausgeschaltet, schaltet sie sich nach dieser Zeit von selbst wieder ein. 0: bleibt aus, bis sie jemand einschaltet.",
           "restrict_changes": "Wenn an, können alle anderen Benutzer (z. B. das Konto eines Wandtablets) die Sperrliste weder ein- oder ausschalten noch Stichwörter hinzufügen oder entfernen – auch nicht über die API. Aus: alle dürfen.",
           "allowed_users": "Benutzer ohne Adminrechte, die diese Regel trotzdem ändern dürfen. Wird ignoriert, solange die Beschränkung aus ist."
         }
@@ -79,6 +83,20 @@
     }
   },
   "services": {
+    "check": {
+      "name": "Regel prüfen",
+      "description": "Nennt für jeden Player einer Regel, was läuft, ob die Regel es stoppen würde und warum (nicht).",
+      "fields": {
+        "rule": {
+          "name": "Regel",
+          "description": "Name der Regel. Alternativ den Konfigurationseintrag wählen."
+        },
+        "config_entry_id": {
+          "name": "Regel (Konfigurationseintrag)",
+          "description": "Der Media-Content-Guard-Eintrag. Bleibt auch nach dem Umbenennen der Regel gültig."
+        }
+      }
+    },
     "add_keyword": {
       "name": "Stichwort hinzufügen",
       "description": "Fügt der Sperrliste einer Regel ein oder mehrere Stichwörter hinzu. Was gerade läuft, wird sofort erneut geprüft.",
@@ -126,6 +144,12 @@
           },
           "keyword_count": {
             "name": "Anzahl Stichwörter"
+          },
+          "off_since": {
+            "name": "Aus seit"
+          },
+          "turns_on_at": {
+            "name": "Schaltet sich ein um"
           }
         }
       }
@@ -178,6 +202,10 @@
     "missing_players": {
       "title": "Media Content Guard: Player fehlen bei {name}",
       "description": "Die Regel **{name}** überwacht Media-Player, die es nicht mehr gibt: {entities}\n\nDiese Player sind **nicht geschützt**. Wenn du einen Lautsprecher umbenannt oder ersetzt hast, öffne **Einstellungen → Geräte & Dienste → Media Content Guard → {name} → Konfigurieren** und wähle die aktuellen Player aus."
+    },
+    "switched_off": {
+      "title": "Media Content Guard: {name} ist seit längerem ausgeschaltet",
+      "description": "Die Sperrliste der Regel **{name}** ist seit {date} aus, es wird also nichts gestoppt.\n\nSchalte **Sperrliste aktiv** wieder ein. Damit das künftig von selbst geschieht, stelle **Automatisch wieder einschalten nach** ein, unter **Einstellungen → Geräte & Dienste → Media Content Guard → {name} → Konfigurieren**. Ist die Regel absichtlich aus, kannst du diesen Hinweis ignorieren."
     }
   }
 }
