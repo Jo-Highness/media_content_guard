@@ -6,4 +6,4 @@ pytest-cov
 # Range = major version used by the pinned Home Assistant (see its package_constraints.txt:
 # 7.1.2 in 2026.10, 7.2.1 in 2026.12). Raise it together with
 # pytest-homeassistant-custom-component once that ships a Home Assistant using 10 or newer.
-habluetooth>=7.1,<8
+habluetooth>=10.0.1,<11
