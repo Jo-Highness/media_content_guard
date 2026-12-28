@@ -5,6 +5,9 @@
     "logbook",
     "media_player"
   ],
+  "categories": [
+    "media_entertainment"
+  ],
   "codeowners": [
     "@Jo-Highness"
   ],
